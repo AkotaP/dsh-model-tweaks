@@ -60,7 +60,6 @@ test("package.json declares the DSH runtime it supports as a dsh peer", () => {
 test("dsh.client.inject declares the DSH client plugin modules, not bare Node module names", () => {
   const inject = manifest.dsh.client.inject;
   assert.deepEqual(inject, [
-    "@deepseek-ai/dsh-client-runtime",
     "@deepseek-ai/dsh-client-locale",
     "@deepseek-ai/dsh-client-ui-slots",
     "@deepseek-ai/dsh-client-ui-settings",

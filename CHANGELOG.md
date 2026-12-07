@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format foll
 
 Nothing has been published yet. `0.2.0` is the current version and the first release line cut from this repository; `0.1.0` was an internal development line that never shipped, so its entries are kept below as history and its features are available from `0.2.0` onward.
 
+## [0.2.1] — 2026-12-07
+
+### Changed
+
+- `dsh.client.inject` no longer lists `@deepseek-ai/dsh-client-runtime`, which no longer exists in the running DSH installation. The client module loader skips unknown inject package names, so the entry was stale rather than fatal; removing it keeps the declaration honest. The manifest test expectation was updated accordingly.
+
+### Verified
+
+- Full test suite passes against DSH 0.2.3-alpha.4.
+
 ## [0.2.0] — 2026-11-10
 
 ### Added
