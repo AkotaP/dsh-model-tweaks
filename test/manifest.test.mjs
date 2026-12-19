@@ -179,3 +179,14 @@ test("every built-in reasoning combo starts with off and only uses known levels 
     }
   }
 });
+
+
+test("declares a self-contained 36x36 blue icon and ships it with the bundle (v1.20)", () => {
+  assert.equal(manifest.icon, "./icon.svg", "package.json icon names the plugin icon");
+  assert.ok(manifest.files.includes("icon.svg"), "the files whitelist must ship the declared icon");
+  const icon = readRepo("icon.svg");
+  assert.match(icon, /^<svg[^>]*width="36"[^>]*height="36"[^>]*viewBox="0 0 36 36"/, "same 36x36 canvas as the built-in DSH plugin icons");
+  assert.ok(!/<(script|style|text|image|foreignObject)\b/i.test(icon), "icons must be self-contained SVG geometry");
+  assert.ok(icon.includes('stop-color="#69B9FF"') && icon.includes('stop-color="#324DE2"'), "the card uses the built-in DSH blue gradient");
+  assert.ok(icon.includes('rx="4"') && icon.includes('x="7" y="7" width="22" height="22"'), "the blue base matches the built-in plugin card geometry");
+});

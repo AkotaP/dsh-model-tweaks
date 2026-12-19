@@ -1,9 +1,10 @@
 {
   "name": "dsh-model-tweaks",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "DSH web plugin: a Model Capabilities page in Settings — manage per-model Context Window, Max Output, Input Modalities and Reasoning Levels (Default = drop the field), plus global preset lists.",
   "type": "module",
   "main": "lib/index.js",
+  "icon": "./icon.svg",
   "exports": {
     ".": {
       "default": "./lib/index.js"
@@ -53,6 +54,7 @@
     }
   },
   "files": [
+    "icon.svg",
     "lib",
     "cordis.patch.yml",
     "README.md",

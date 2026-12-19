@@ -1,0 +1,14 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- dsh-model-tweaks: a blue model-capability card with three tuning sliders. -->
+  <rect x="7" y="7" width="22" height="22" rx="4" fill="url(#mtw-card)" />
+  <path d="M11.75 12.75H24.25M11.75 18H24.25M11.75 23.25H24.25" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="1.6" stroke-linecap="round" />
+  <circle cx="20.25" cy="12.75" r="2.05" fill="#FFFFFF" />
+  <circle cx="14.75" cy="18" r="2.05" fill="#FFFFFF" />
+  <circle cx="18.75" cy="23.25" r="2.05" fill="#FFFFFF" />
+  <defs>
+    <linearGradient id="mtw-card" x1="18" y1="7" x2="18" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69B9FF" />
+      <stop offset="1" stop-color="#324DE2" />
+    </linearGradient>
+  </defs>
+</svg>

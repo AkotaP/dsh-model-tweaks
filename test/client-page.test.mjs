@@ -502,7 +502,7 @@ describe("client page contract", { skip: NEEDS_CLIENT }, () => {
   });
 
   it("restores the default presets with exactly one explicit resetDefaults request", async () => {
-    const restored = { version: 1, contextWindows: [1000000], maxOutputs: [4000], reasoningLevels: ["low"], reasoningPresets: [], reasoningChain: ["low"], rememberEffort: true, useReasoningChain: true };
+    const restored = { version: 1, contextWindows: [1000000], maxOutputs: [4000], reasoningLevels: ["low"], reasoningPresets: [], reasoningChain: ["low"], rememberEffort: true, useReasoningChain: true, subagentReasoningChain: ["low"], useSubagentReasoningChain: true };
     const { elements, render, calls } = await loaded({ value: { get: GET_VALUE(), presets: () => ({ presets: restored }) } });
     const baseline = calls.length;
     await applyClick(buttonByText(elements, /preset/i));      // Presets tab

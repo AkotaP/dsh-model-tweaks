@@ -2,7 +2,21 @@
 
 All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Nothing has been published yet. `0.2.0` is the current version and the first release line cut from this repository; `0.1.0` was an internal development line that never shipped, so its entries are kept below as history and its features are available from `0.2.0` onward.
+Nothing has been published to npm yet. `0.3.0` is the current version; `0.2.0` was the first release line cut from this repository, `0.2.1` a follow-up fix release on that line, and `0.1.0` was an internal development line that never shipped, so its entries are kept below as history and its features are available from `0.2.0` onward.
+
+## [0.3.0] — 2026-12-19
+
+### Added
+
+- **Independent subagent default reasoning**: a new preset pair `subagentReasoningChain` (built-in `high → medium → low`, same preference as the main chain) and `useSubagentReasoningChain` (on by default), edited in their own **Subagent Default Reasoning** card on the Presets tab and validated/stored independently of the main-agent chain. Older preset files are back-filled from their own built-in chain, never from `reasoningChain`.
+- Host side fills a missing child effort in `SubagentRuntime.startActivation(spec)`: an explicit effort, a tool-instance default, or an effort inherited across an unchanged route is never taken over; a missing effort (including the one `tool-subagent` clears when it takes the Host `defaultModel` or an explicit route without an effort) takes the first `subagentReasoningChain` level the child model itself supports via `ctx.llm.resolveModelInfo()`. A route change never forces the parent's level onto another provider/model; nothing supported, non-reasoning models, incapable backends, a switched-off hook or lookup failures leave DSH's own behaviour untouched and never block delegation. The wrapper is rebuilt from the original method on reload and restored on unload.
+- `test/subagent-reasoning.test.mjs` covering the preset fields, resolver, hook installation and the settings card; README/CONTRACT/HANDOFF updated.
+- **Plugin icon** `icon.svg`: a 36×36 self-contained SVG with a blue gradient card base (`#69B9FF → #324DE2`, `x=7 y=7 w=22 h=22 rx=4`, matching the built-in DSH plugin icons) and three white tuning sliders; declared via `package.json` `icon` and shipped in `files`.
+- **Settings navigation glyph**: the client half now registers its own `settings.section.icon` for the `model-tweaks` section — three monochrome tuning sliders in `currentColor` on the shell's 24 grid, sized by the shell (16px row, default 16), replacing the generic settings gear only for this section. `test/nav-icon.test.mjs` pins the registration, geometry and colour rules.
+
+### Verified
+
+- Full suite passes against DSH `0.3.0-rc.4`: `node --test` — 168 tests, 0 failed, 0 skipped. A live default `subagent` delegation (no provider/model/effort arguments) recorded `reasoningEffort: "high"` in both its `model/selection` and first `request/header`, filled by this plugin's subagent chain (no adapter-default marker).
 
 ## [0.2.1] — 2026-12-07
 

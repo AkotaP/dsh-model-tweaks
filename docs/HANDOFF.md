@@ -9,6 +9,7 @@
 | `lib/index.js` | host 半：Node ESM、手写、零外部依赖；settings 读写 + `/model-tweaks/api/*` |
 | `lib/client.js` | client 半：浏览器 bundle、手写、非构建产物；设置页 UI |
 | `cordis.patch.yml` | bundle patch：insert 一个 id 为 `dsh-model-tweaks` 的 loader 条目 |
+| `icon.svg` | 插件图标（36×36，蓝色渐变卡片基底 + 白色调校滑杆）；`package.json` 的 `icon` 指向它，`files` 白名单包含它 |
 | `test/support/harness.mjs` | 离线测试桩：stub 模块图 + 迷你 React + DOM / settings 双击 |
 | `test/support/format-cases.mjs` | `formatCount` 共用用例表（host 与 client 各有一份实现，靠它焊接） |
 | `docs/CONTRACT.md` | 接口与数据契约 |
@@ -60,6 +61,7 @@
 | `test/host-api.test.mjs` | 围栏状态码；`get` 的分组过滤、`effective`/`userDeclared`、`warnings`、`llm` 缺失回退；整数组写入与 Default → 删除字段；校验 400 与冲突 409；预设读写与损坏回落；`formatCount` |
 | `test/client-page.test.mjs` | 模块 id / inject / slot 注册；页签与控件语义；草稿语义（改动零请求、Apply 恰好一次 save、Default → `null`、切模型丢草稿）；卡片折叠与选中；每张卡片自己的 Apply 与整份文档提交；诊断行；CSS 先删后插、扁平化与分隔 token 约束；v1.19 链条卡片的固定 Default 行与草稿语义 |
 | `test/reasoning-chain.test.mjs` | v1.19 链条预设文档（默认值、双开关校验、旧文件回填、退役字段忽略）、`localStorage` 挡位记忆的读写与损坏回落、`resolveSwitchEffort` 解析规则（记忆/链条/两个开关的组合），以及 `ctx.modelDirectories` 包装的安装、记忆写入、失败不记录、HMR 替换 |
+| `test/subagent-reasoning.test.mjs` | v1.20 子代理独立链条（预设字段、`resolveSubagentReasoning`、`startActivation` 包装、设置页卡片与改名/删除联动） |
 | `test/support/format-cases.mjs` | `formatCount` 共用用例表，跨半数用同一张表断言 |
 
 - `node --test` 会把 `test/support/harness.mjs` 与 `format-cases.mjs` 也当作测试文件各执行一次（0 断言、显示通过），属预期现象。
@@ -92,4 +94,4 @@
 - `README.md` / `README.en.md`：只保留四段结构（作用、预设功能、安装、测试）与截图；功能或安装方式变化必须同步。
 - `docs/CONTRACT.md` 是接口与语义的唯一依据；实现与契约不一致时，先改契约再改代码。
 - 截图位于 `docs/images/{zh,en}/`，为离线渲染产物（非真机截屏）；UI 变更后需重新生成。
-- 版本：当前 `0.2.0`（`0.1.0` 是未发布的内部开发线，其内容随 `0.2.0` 首次可用）。发布（尚未执行）：更新 `package.json` 的 `version` 与 `CHANGELOG.md`，确认 `node --test` 全绿且 `skipped 0`；`files` 白名单为 `lib`、`cordis.patch.yml`、`README.md`、`README.en.md`、`docs`、`package.json`。插件以链接方式安装，不需要 `npm publish`。
+- 版本：当前 `0.3.0`（历史：`0.2.0` 首次发布，含每模型记忆与主思考链；`0.2.1` 小修复；`0.1.0` 是未发布的内部开发线，其内容随 `0.2.0` 首次可用）。发布流程：更新 `package.json` 的 `version` 与 `CHANGELOG.md`，确认 `node --test` 全绿且 `skipped 0`；`files` 白名单为 `icon.svg`、`lib`、`cordis.patch.yml`、`README.md`、`README.en.md`、`CHANGELOG.md`、`docs`、`package.json`。插件以链接方式安装，不需要 `npm publish`。

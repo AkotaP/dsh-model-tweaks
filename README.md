@@ -1,10 +1,12 @@
 # dsh-model-tweaks
 
+<img src="icon.svg" width="36" height="36" alt="dsh-model-tweaks icon">
+
 [English](README.en.md) | 中文
 
 DSH（DeepSeek Harness）Web 插件：在「设置」里多一个 **模型能力** 页面，用来管理每个模型的上下文窗口、最大输出、输入模态、思考挡位，以及插件自管的全局预设与默认思考挡位。
 
-支持 DSH `0.1.7-rc.2` 及以上（实测到 0.2.x）。当前版本 `0.2.0`。
+支持 DSH `0.1.7-rc.2` 及以上（实测到 0.3.x）。当前版本 `0.3.0`。
 
 ## 作用
 
@@ -29,7 +31,8 @@ DSH（DeepSeek Harness）Web 插件：在「设置」里多一个 **模型能力
 | 最大输出   | Default, 4K, 8K, 16K, 32K, 64K, 128K, 256K                                                    |
 | 思考挡位   | off, minimal, low, medium, high, xhigh, max（可增删改、上下排序）                             |
 | 思考组合   | DeepSeek · OpenAI Standard · Simple（都以 `off` 开头，可新建 / 编辑 / 删除 / 跨模型复用） |
-| 默认思考挡位 | 链条（内置 `high → medium → low`，可增删改排序）+ 记忆开关 + 自动链条开关（都默认开启）；末尾 `Default` 固定兜底。链条只决定「还没有记忆的模型」用什么挡位 |
+| 默认思考挡位 | 主 agent 用的链条（内置 `high → medium → low`，可增删改排序）+ 记忆开关 + 自动链条开关（都默认开启）；末尾 `Default` 固定兜底。链条只决定「还没有记忆的模型」用什么挡位 |
+| 子代理默认思考挡位 | **独立于主 agent** 的链条（默认同样 `high → medium → low`，可增删改排序）+ 启用开关（默认开启）；末尾 `Default` 固定兜底。派发子代理时若思考挡位缺失，就按子代理自己模型支持的挡位自上而下取第一个补齐；主 agent 显式指定或同路由继承来的挡位不接管，跨供应商/跨系列换路由时不会把父模型的挡位塞给不支持的子模型 |
 
 - 存到 `{DSH_HOME}/dsh-model-tweaks/presets.json`；文件不存在或损坏时回落内置默认，不会报错。
 - 页面底部 `恢复默认预设` 一键回到内置列表。
@@ -73,6 +76,7 @@ node --test        # 等价于 pnpm test；在仓库根目录跑
 | `test/manifest.test.mjs`    | 三处 id 必须一致（`cordis.patch.yml` 的 `insert.id` / `__ModuleLoader__.load({id})` / host 导出的 `name`）、`dsh.client.inject`、host 不得 import 未声明的 `@deepseek-ai/*`、内置默认预设与 host 逐字一致 |
 | `test/host-api.test.mjs`    | API 围栏（403/405/404/415/413）、`get` 的枚举与 `effective`/`userDeclared`、`save` 的整数组写入与 Default = 删字段、思考挡位越界 400、`settings-conflict` 409、预设文件回落                                 |
 | `test/client-page.test.mjs` | 两个页签与四个控件语义、`Input Modalities` 不含 Audio/Video、草稿语义（改动不写盘、Apply 恰好一次 save、Default → `null`）、卡片折叠与选中、每张卡片自己的 Apply、CSS 先删后插                                   |
+| `test/subagent-reasoning.test.mjs` | v1.20 子代理独立链条与开关的默认值/校验/回填、补缺与跨路由按子模型能力适配、显式不接管、失败放行、`startActivation` 包装的安装/重载/卸载，以及设置页卡片草稿与挡位重命名/删除联动 |
 
 ---
 

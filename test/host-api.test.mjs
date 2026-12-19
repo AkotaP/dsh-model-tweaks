@@ -988,7 +988,11 @@ describe("presets", () => {
 			// the two switches default to on.
 			reasoningChain: ["high", "low"],
 			rememberEffort: true,
-			useReasoningChain: true
+			useReasoningChain: true,
+			// v1.20: the omitted subagent chain adopts its own built-in preference, narrowed to this
+			// document's levels (again "medium" is absent); its switch defaults to on.
+			subagentReasoningChain: ["high", "low"],
+			useSubagentReasoningChain: true
 		});
 		const onDisk = JSON.parse(await readFile(presetsFile(), "utf8"));
 		assert.deepStrictEqual(onDisk, response.body.value.presets);

@@ -1,6 +1,6 @@
 # dsh-model-tweaks 接口与数据契约
 
-> 适用范围：该 DSH 设置页插件与 DSH 运行版（`@deepseek-ai/dsh-*` 0.1.7-rc.2 及以上，实测到 0.2.x）之间的接口与语义约定。下文所有标识、枚举、数值与状态码均为当前实现（包版本 0.2.0）的事实，不含版本演进过程。
+> 适用范围：该 DSH 设置页插件与 DSH 运行版（`@deepseek-ai/dsh-*` 0.1.7-rc.2 及以上，实测到 0.3.x）之间的接口与语义约定。下文所有标识、枚举、数值与状态码均为当前实现（包版本 0.3.0）的事实，不含版本演进过程。
 
 ## 1. 标识与文件
 
@@ -12,6 +12,7 @@
 | 设置页 slot | `settings.section`，注册 id `model-tweaks`，order `250` |
 | HTTP API 前缀 | `/model-tweaks/api` |
 | 预设文件 | `{DSH_HOME}/dsh-model-tweaks/presets.json` |
+| 插件图标 | `icon.svg`（`package.json` 的 `icon` 声明，随 `files` 发布）：36×36、透明画布，蓝色渐变圆角卡片基底（`x=7 y=7 w=22 h=22 rx=4`，`#69B9FF → #324DE2`，与内置 DSH 插件图标一致）+ 三条白色调校滑杆 |
 
 三处 id 必须一致：`cordis.patch.yml` 的 insert `id`、`lib/client.js` 的 `__ModuleLoader__.load({ id })`、`lib/index.js` 导出的 `name`。
 
@@ -101,7 +102,8 @@ llm-pi-ai.providers.<providerId>.models[i] = {
 { "version": 1, "contextWindows": [...], "maxOutputs": [...], "reasoningLevels": [...],
   "reasoningPresets": [{ "id": "...", "name": "...", "levels": [...] }],
   "reasoningChain": ["high", "medium", "low"],
-  "rememberEffort": true, "useReasoningChain": true }
+  "rememberEffort": true, "useReasoningChain": true,
+  "subagentReasoningChain": ["high", "medium", "low"], "useSubagentReasoningChain": true }
 ```
 
 内置默认（host 与 client 各有一份逐字相同的镜像，跨半边测试逐项比对）：
@@ -114,13 +116,15 @@ llm-pi-ai.providers.<providerId>.models[i] = {
 | `reasoningPresets` | `DeepSeek = [off, low, high, max]`、`OpenAI Standard = [off, low, medium, high]`、`Simple = [off, low, high]`（都以 `off` 开头） |
 | `reasoningChain` | `["high", "medium", "low"]`（元素 ⊆ `reasoningLevels`，可为空） |
 | `rememberEffort` | `true`（每模型记忆开关） |
-| `useReasoningChain` | `true`（自动链条开关） |
+| `useReasoningChain` | `true`（主 agent 自动链条开关） |
+| `subagentReasoningChain` | `["high", "medium", "low"]`（子代理独立链条，与 `reasoningChain` 分开存储；元素 ⊆ `reasoningLevels`，可为空） |
+| `useSubagentReasoningChain` | `true`（子代理默认链条开关） |
 
-两个开关是普通预设字段（草稿 + Apply，随整份文档提交）。每模型挡位记忆的**数据**不在文档里：它存在浏览器 `localStorage`（第 10 节），因此不随预设保存/恢复。
+主链条的两个开关与子代理链条开关都是普通预设字段（草稿 + Apply，随整份文档提交）。每模型挡位记忆的**数据**不在文档里：它存在浏览器 `localStorage`（第 10 节），因此不随预设保存/恢复。
 
 - 文件不存在或损坏 → 回落内置默认并记 warning，不写盘、不报 5xx；第一次改动才落盘。
-- 校验：数值列表为正整数、去重、升序；挡位列表为非空字符串并保持顺序；`reasoningPresets[].levels` 与 `reasoningChain` 必须 ⊆ `reasoningLevels`，否则整体拒绝（400）。加载时某组合/链条引用了文件里不存在的挡位，整份回落内置默认并记 warning。
-- 向后兼容：`reasoningChain` 缺失时按内置默认读取（链条只保留该文档 `reasoningLevels` 中仍然存在的挡位）；两个开关缺失时补 `true`；显式空数组表示「不遍历链条」，与缺失不同。已退役的 `keepLastReasoning` 字段在读入时被忽略、不再回写。
+- 校验：数值列表为正整数、去重、升序；挡位列表为非空字符串并保持顺序；`reasoningPresets[].levels`、`reasoningChain` 与 `subagentReasoningChain` 必须 ⊆ `reasoningLevels`，否则整体拒绝（400）；`useSubagentReasoningChain` 必须是布尔值。加载时某组合/链条引用了文件里不存在的挡位，整份回落内置默认并记 warning。
+- 向后兼容：`reasoningChain` 缺失时按内置默认读取（链条只保留该文档 `reasoningLevels` 中仍然存在的挡位）；两个开关缺失时补 `true`；显式空数组表示「不遍历链条」，与缺失不同。已退役的 `keepLastReasoning` 字段在读入时被忽略、不再回写。v1.20 起 `subagentReasoningChain` 缺失时按它自己的内置默认 `["high","medium","low"]` 回填（同样只保留该文档 `reasoningLevels` 中仍存在的挡位，**不会**取 `reasoningChain` 的值）；`useSubagentReasoningChain` 缺失时补 `true`；显式空数组同样是「不遍历链条」。旧文档里的 `reasoningChain` 改名或删除挡位时，`subagentReasoningChain` 同步重命名/删除同一挡位。
 - `Default` 行由 UI 渲染，不存储、不可删除（思考挡位链条末尾同样有一行不可删除的 `Default`）。
 - 显示名与存储值分离：**实际值永远存真实数字**，显示名只做十进制缩写——`formatCount`：能被 `1000000` 整除 → `<n>M`；能被 `1000` 整除 → `<n>K`；否则原样输出。即 `1000000→1M`、`128000→128K`、`200000→200K`、`1000→1K`；`1048576`、`131072`、`262144`、`32768`、`8192`、`1024` 等二进制值不做缩写。
 
@@ -128,7 +132,8 @@ llm-pi-ai.providers.<providerId>.models[i] = {
 
 - 外壳：`window.__ModuleLoader__.load({ id: "dsh-model-tweaks", factory })`；`require` 只使用 `react` / `react/jsx-runtime`；导出 `apply` 与 `inject = ["slots", "locale"]`。
 - slot 注册：`ctx.slots.register({ name: "settings.section", id: "model-tweaks", order: 250, label: () => t("nav"), locale: NS }, ModelCapabilitiesSection)`；label 走 locale（英文 `Model Capabilities`，中文 `模型能力`）。
-- 页面：两个页签 `Model Capabilities` / `Presets`，只管理第 2 节的四个字段与第 6 节的预设列表及默认思考挡位配置（链条编辑见第 10 节）。
+- 设置导航图标（v1.20）：`ctx.slots.inject("settings.section.icon", …)` 注册 `{ name: "settings.section.icon", id: "model-tweaks", order: 250 }`，组件 `ModelTweaksNavIcon({ size = 16 })`。它使用 24×24 viewBox、`stroke`/`fill` 只用 `currentColor`（不写死颜色、不画底板），画三条圆头水平滑轨与三个错落圆钮（右、左、中右，与 `icon.svg` 的旋钮顺序一致）；宽度/高度跟随壳传入的 `size`（导航行 16px），装饰性 `aria-hidden`。槽位 id 必须等于 `settings.section` 的 id，壳才会替换默认齿轮；未注册或槽位不存在时壳回落自带齿轮，页面其余功能照常。
+- 页面：两个页签 `Model Capabilities` / `Presets`，只管理第 2 节的四个字段与第 6 节的预设列表及默认思考挡位配置（主 agent 与子代理两条独立链条的编辑见第 10 节）。预设页新增「子代理默认思考挡位」卡片：启用开关 + 链条增删/排序 + 固定 `Default` 兜底，草稿 + 本卡片 Apply。
 - **草稿 + Apply**：所有编辑器改动（下拉、勾选、列表增删改与排序、`Reset to Default`）只写本地草稿；唯一写盘点是 `Apply`，有改动才可用。切换模型或页签必须丢弃未保存草稿。`Restore default presets` 与 `Save as preset…` 是显式确认动作，不受草稿约束。
 - 结构（可断言约束）：
   - 卡片壳 `.mtw_group`（`border-l2` + 圆角 + `overflow:hidden`）与标题 `.mtw_groupHeader`（内含 `.mtw_caret` 与标题 span）在供应商卡片、模型卡片、Presets 折叠段三处共用；模型项为 `mtw_modelItem mtw_group`，选中态 `.mtw_modelRowActive`（仅加粗）。
@@ -155,6 +160,8 @@ llm-pi-ai.providers.<providerId>.models[i] = {
 - `test/host-api.test.mjs`：围栏状态码、`get` 的枚举与 `effective`/`userDeclared`、整数组写入形状与 Default → 删除字段、正整数与挡位越界 400、`model-not-found`、`settings-conflict`、预设读写与损坏回落、`formatCount`，以及「仅 `describe().value` 可读」时的读取面回归。
 - `test/client-page.test.mjs`：模块 id / inject / slot 注册、两个页签与四个控件、模态不含 Audio/Video、草稿语义（改动零请求、Apply 恰好一次 save、Default → `null`）、卡片折叠与选中、每卡片 Apply、诊断行、CSS 先删后插与扁平化与分隔 token 约束。
 - `test/reasoning-chain.test.mjs`：链条预设的校验与向后兼容（含退役字段忽略）、`localStorage` 记忆的读写/损坏回落/不可用降级、切换解析（记忆 → 链条 → Default）与记录时机（手动/自动/失败不记录）、无推理元数据不干预，以及 client 对 `ctx.modelDirectories.directoryFor().select` 的拦截安装与 HMR 替换。
+- `test/nav-icon.test.mjs`（v1.20）：注册的 `settings.section.icon` 与 `settings.section` 同 id、组件是导出的 `ModelTweaksNavIcon`、24 网格三轨三钮、只用 `currentColor`、跟随 `size` 并默认 16。
+- `test/subagent-reasoning.test.mjs`（v1.20）：子代理链条与开关的默认值/校验/回填/整份保存；`resolveSubagentReasoning` 的补缺、跨路由按子模型可用挡位适配、显式指定不接管、继承保持、开关关闭与能力/异常回退；`installSubagentReasoningChain` 的安装、重载不叠加、卸载恢复；以及设置页卡片的草稿、独立编辑与重命名/删除联动。
 - 结构类断言具备突变敏感性：破坏卡片壳类名、默认折叠态或默认选中状态会被现有用例命中。
 
 ## 10. 默认思考挡位与按模型记忆
@@ -177,6 +184,16 @@ DSH 在 Web GUI 里切换模型/供应商时会提交一个完整选择。客户
 - **链条生效**：`reasoningChain` 存于第 6 节的预设文档；client 半在 `apply` 时读一次 `get` 接口填充运行时配置，设置页保存成功后同步。宿主半未更新（旧版 `normalizePresets` 不认识 `reasoningChain`）时，保存回包缺少该字段即视为失败并提示重启 DSH，绝不静默丢配置。
 - **UI**：预设页「默认思考挡位」卡片只编辑链条；末尾固定 `Default` 行渲染、不存储、不可删除。记忆不提供编辑 UI——用户直接在 Effort 菜单改挡位即写入记忆。
 - **性能**：包装按 bundle token 幂等——同一页面内重复 `directoryFor`/`inject` 不会重建 `select` 函数（重建会把新函数当成新 props，诱发额外重渲染）；记忆解码结果缓存，靠原始字符串比较失效（跨页面写入仍可见）；`reasoning.efforts` 的 id 列表按目录元数据对象缓存（WeakMap）；记忆写盘用 `requestIdleCallback`（没有则 `setTimeout`）延后，切换路径只更新内存，绝不让同步 `localStorage.setItem` 落在选择请求之后。以上都不改变行为，只减少切换路径上的主线程工作。
+
+### 11.0 子代理默认思考链条（v1.20，宿主半）
+
+与上面的主 agent 链条**完全独立**：字段 `subagentReasoningChain` / `useSubagentReasoningChain` 各自存储、各自校验、各自在预设页「子代理默认思考挡位」卡片编辑（默认 `high → medium → low`，开关默认开启），不复用 `reasoningChain`、`useReasoningChain`，也不读取浏览器 `localStorage` 里的每模型记忆（宿主半读不到它）。
+
+- **拦截点**：宿主半在 `ctx.inject(["subagents"], …)` 后包装 `SubagentRuntime.startActivation(spec)`。在 DSH 的 `resolveChildAgentOptions(parent, spec.agentOptions, depth)` 之前，把需要补齐的 `reasoningEffort` 写入传给原方法的 `spec.agentOptions`（新对象，不改入参）。工具入参层（`tools/pre-execute`）不能改写参数，因此不选它。
+- **何时补**：按 DSH 的合并规则复算子代理最终强度——请求显式带具体 `reasoningEffort` → 保留，不接管；同路由下请求未带强度字段 → 继承父会话 `model.current()` 的强度，非缺失，不接管；路由变化（provider 或 model 变了）而请求未带强度，或请求自带 `reasoningEffort: undefined`（`tool-subagent` 走 `defaultModel`/显式选路省略强度时会写入）→ 缺失，由本插件补。父强度不会跨 provider/模型硬塞给子模型；补的是子模型自己的 `reasoning.efforts[].id` 与 `subagentReasoningChain` 的第一个交集。
+- **兜底**：开关关闭、链条为空、模型不支持链条中任何挡位、模型无 `reasoning` 元数据、无法确定 provider/model、后端 `capabilities.agentOptions !== true`、LLM 服务缺失或 `resolveModelInfo` 失败 → 原样放行，交给 DSH 自己的校验/默认行为（等同链条末尾的固定 `Default`）。钩子内的异常绝不阻断派发。
+- **生效/卸载**：`startActivation` 属于 `ctx.subagents` 的实例方法（非官方扩展点）；原方法保存在服务实例的 `__mtwOriginalStartActivation`，重载/重复安装永远基于原方法重建而不叠加，`ctx.effect` 的清理在卸载时恢复原方法。服务缺失时插件其余功能照常工作。
+- **范围**：所有经由 `startActivation` 且声明 `agentOptions` 能力的派发（`subagent`、`subagent_fork` 以及共用该服务的本地子代理）都会经过；`subagent_fork` 显式继承的父强度同样遵循上面的合并规则。`tool-subagent` 在 spawn 实例上显式传入的强度、或工具配置 `agentOptions.reasoningEffort` 在到达 `startActivation` 时已是一个具体值，一律不接管。
 
 ## 11. 已知缺陷与根因
 
